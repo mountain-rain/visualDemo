@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>未来人口预测仪表盘</title>
+
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        header {
+            padding: 16px 24px;
+            background: #1f2937;
+            color: white;
+            font-size: 20px;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .toolbar {
+            margin-bottom: 16px;
+        }
+
+        button {
+            margin-right: 8px;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #3b82f6;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #chart {
+            width: 100%;
+            height: 480px;
+            background: white;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    📊 未来人口预测交互式仪表盘
+</header>
+
+<div class="container">
+    <div class="toolbar">
+        <button onclick="updateData('base')">基准预测</button>
+        <button onclick="updateData('high')">高增长情景</button>
+        <button onclick="updateData('low')">低增长情景</button>
+    </div>
+
+    <div id="chart"></div>
+</div>
+
+<script>
+    // ===============================
+    // 1. 模拟人口预测数据（单位：百万）
+    // ===============================
+    const years = [];
+    for (let y = 2020; y <= 2050; y++) {
+        years.push(y);
+    }
+
+    const populationData = {
+        base: years.map((y, i) => 1000 + i * 5),      // 基准
+        high: years.map((y, i) => 1000 + i * 7),      // 高增长
+        low:  years.map((y, i) => 1000 + i * 3)       // 低增长
+    };
+
+    // ===============================
+    // 2. 初始化图表
+    // ===============================
+    const chartDom = document.getElementById("chart");
+    const myChart = echarts.init(chartDom);
+
+    let currentScenario = "base";
+
+    function getOption() {
+        return {
+            title: {
+                text: "人口总量预测（2020–2050）",
+                left: "center"
+            },
+            tooltip: {
+                trigger: "axis",
+                valueFormatter: value => value + " 百万人"
+            },
+            xAxis: {
+                type: "category",
+                data: years
+            },
+            yAxis: {
+                type: "value",
+                name: "人口（百万）"
+            },
+            dataZoom: [
+                {
+                    type: "slider",
+                    start: 0,
+                    end: 100
+                },
+                {
+                    type: "inside"
+                }
+            ],
+            series: [
+                {
+                    name: "预测人口",
+                    type: "line",
+                    smooth: true,
+                    symbol: "circle",
+                    symbolSize: 6,
+                    data: populationData[currentScenario]
+                }
+            ]
+        };
+    }
+
+    myChart.setOption(getOption());
+
+    // ===============================
+    // 3. 切换预测情景
+    // ===============================
+    function updateData(scenario) {
+        currentScenario = scenario;
+        myChart.setOption({
+            series: [{
+                data: populationData[scenario]
+            }]
+        });
+    }
+
+    // 自适应窗口
+    window.addEventListener("resize", () => {
+        myChart.resize();
+    });
+</script>
+</body>
+</html>
